@@ -346,6 +346,25 @@
                         </div>
                     </div>
 
+                    <?php
+                        $directEjVideoUrl = null;
+                        $resolvedEjVideoHref = $ejercicio['urlvideo'] ?? null;
+                        if (!empty($ejercicio['urlvideo'])) {
+                            $rawEjVid = trim($ejercicio['urlvideo']);
+                            if (preg_match('%(?:^|/)repositorio/(.+)$%i', $rawEjVid, $repoEjM)) {
+                                $relEjRepo = 'repositorio/' . ltrim($repoEjM[1], '/');
+                                $baseDirEj = defined('ROOTPATH') ? rtrim(ROOTPATH, '/\\') : dirname(__DIR__, 3);
+                                if (is_file($baseDirEj . '/' . $relEjRepo)) {
+                                    $resolvedEjVideoHref = base_url($relEjRepo);
+                                }
+                            } elseif (!preg_match('%^https?://%i', $rawEjVid)) {
+                                $resolvedEjVideoHref = base_url(ltrim($rawEjVid, '/'));
+                            }
+                            if (preg_match('%\.(mp4|webm|ogg)(?:\?.*)?$%i', $rawEjVid)) {
+                                $directEjVideoUrl = $resolvedEjVideoHref;
+                            }
+                        }
+                    ?>
                     <!-- Demostración en Video -->
                     <?php if (!empty($youtubeId)): ?>
                         <div class="mb-4 border-top pt-4">
@@ -353,7 +372,26 @@
                                 <i class="bi bi-play-circle-fill text-danger me-2 fs-5"></i>Demostración en Video:
                             </h6>
                             <div class="ratio ratio-16x9 rounded overflow-hidden shadow-sm border">
-                                <iframe src="https://www.youtube.com/embed/<?= esc($youtubeId) ?>" title="<?= esc($ejercicio['nombreespanol']) ?>" allowfullscreen></iframe>
+                                <iframe src="https://www.youtube.com/embed/<?= esc($youtubeId) ?>" title="<?= esc($ejercicio['nombreespanol']) ?>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                            </div>
+                        </div>
+                    <?php elseif (!empty($directEjVideoUrl)): ?>
+                        <div class="mb-4 border-top pt-4">
+                            <h6 class="fw-bold text-dark mb-3 d-flex align-items-center">
+                                <i class="bi bi-camera-video-fill text-danger me-2 fs-5"></i>Demostración en Video:
+                            </h6>
+                            <div class="p-3 bg-light rounded border">
+                                <div class="text-center bg-dark rounded overflow-hidden shadow-sm mb-3 p-2">
+                                    <video controls preload="metadata" playsinline class="rounded" style="max-height: 500px; max-width: 100%; width: auto;">
+                                        <source src="<?= esc($directEjVideoUrl) ?>" type="video/mp4">
+                                    </video>
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <small class="text-muted font-monospace"><?= esc($ejercicio['urlvideo']) ?></small>
+                                    <a href="<?= esc($resolvedEjVideoHref) ?>" target="_blank" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-box-arrow-up-right me-1"></i> Abrir Video
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     <?php elseif (!empty($ejercicio['urlvideo'])): ?>
@@ -369,7 +407,7 @@
                                         <small class="d-block text-muted font-monospace"><?= esc($ejercicio['urlvideo']) ?></small>
                                     </div>
                                 </div>
-                                <a href="<?= esc($ejercicio['urlvideo']) ?>" target="_blank" class="btn btn-outline-danger btn-sm">
+                                <a href="<?= esc($resolvedEjVideoHref) ?>" target="_blank" class="btn btn-outline-danger btn-sm">
                                     <i class="bi bi-box-arrow-up-right me-1"></i> Abrir Demostración
                                 </a>
                             </div>

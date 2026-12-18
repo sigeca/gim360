@@ -63,10 +63,40 @@ class Repositorio extends BaseController
         ];
 
         $contentType = $mimeTypes[$extension] ?? (mime_content_type($targetPath) ?: 'application/octet-stream');
+        $fileSize    = filesize($targetPath);
+
+        // Soporte HTTP Range (206 Partial Content) para reproducción y adelanto fluido de videos HTML5
+        $rangeHeader = $this->request->getHeaderLine('Range');
+        if (!empty($rangeHeader) && in_array($extension, ['mp4', 'webm', 'ogg'], true)) {
+            if (preg_match('/bytes=(\d*)-(\d*)/i', $rangeHeader, $matches)) {
+                $start = ($matches[1] !== '') ? (int)$matches[1] : 0;
+                $end   = ($matches[2] !== '') ? (int)$matches[2] : ($fileSize - 1);
+                if ($end >= $fileSize) {
+                    $end = $fileSize - 1;
+                }
+                if ($start <= $end && $start < $fileSize) {
+                    $length = $end - $start + 1;
+                    $fp = fopen($targetPath, 'rb');
+                    fseek($fp, $start);
+                    $chunk = fread($fp, $length);
+                    fclose($fp);
+
+                    return $this->response
+                        ->setStatusCode(206)
+                        ->setHeader('Content-Type', $contentType)
+                        ->setHeader('Accept-Ranges', 'bytes')
+                        ->setHeader('Content-Range', "bytes {$start}-{$end}/{$fileSize}")
+                        ->setHeader('Content-Length', (string)$length)
+                        ->setHeader('Cache-Control', 'public, max-age=86400')
+                        ->setBody($chunk);
+                }
+            }
+        }
 
         return $this->response
             ->setHeader('Content-Type', $contentType)
-            ->setHeader('Content-Length', (string)filesize($targetPath))
+            ->setHeader('Accept-Ranges', 'bytes')
+            ->setHeader('Content-Length', (string)$fileSize)
             ->setHeader('Cache-Control', 'public, max-age=86400')
             ->setBody(file_get_contents($targetPath));
     }

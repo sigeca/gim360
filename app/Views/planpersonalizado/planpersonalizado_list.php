@@ -51,13 +51,14 @@
                         <th class="text-center">Series</th>
                         <th class="text-center">Reps</th>
                         <th class="text-center">Peso</th>
+                        <th class="text-center">Vel. Conteo</th>
                         <th class="text-end pe-4">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($planes)): ?>
                         <tr>
-                            <td colspan="10" class="text-center py-5 text-muted">No se encontraron planes de ejercicio personalizados.</td>
+                            <td colspan="11" class="text-center py-5 text-muted">No se encontraron planes de ejercicio personalizados.</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($planes as $p): ?>
@@ -134,6 +135,16 @@
                                     <?php if (isset($p['peso']) && $p['peso'] !== null && $p['peso'] !== ''): ?>
                                         <span class="badge bg-danger-subtle text-danger border border-danger px-2 py-1">
                                             <?= number_format((float)$p['peso'], 2) ?> kg
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="text-muted">-</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?php if (isset($p['velocidadconteo']) && $p['velocidadconteo'] !== null && $p['velocidadconteo'] !== ''): ?>
+                                        <?php $velFmt = (fmod((float)$p['velocidadconteo'] * 10, 1) == 0.0) ? number_format((float)$p['velocidadconteo'], 1) : number_format((float)$p['velocidadconteo'], 2); ?>
+                                        <span class="badge bg-info-subtle text-info-emphasis border border-info px-2 py-1">
+                                            <?= $velFmt ?> s
                                         </span>
                                     <?php else: ?>
                                         <span class="text-muted">-</span>

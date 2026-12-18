@@ -305,6 +305,7 @@
                                             <th class="text-center">Reps</th>
                                             <th class="text-center">Descanso</th>
                                             <th class="text-center">Peso</th>
+                                            <th class="text-center">Vel. Conteo</th>
                                             <th class="text-center" style="min-width: 155px;"><i class="bi bi-check2-square text-success me-1"></i>Progreso</th>
                                             <th class="text-end">Acciones</th>
                                         </tr>
@@ -394,6 +395,17 @@
                                                     <span class="badge bg-danger-subtle text-danger border border-danger">
                                                         <?= number_format((float)($pl['plan_peso'] ?? 0), 2) ?> kg
                                                     </span>
+                                                </td>
+                                                <td class="text-center">
+                                                    <?php $plVel = $pl['velocidadconteo'] ?? $pl['plan_velocidadconteo'] ?? null; ?>
+                                                    <?php if ($plVel !== null && $plVel !== ''): ?>
+                                                        <?php $velFmt = (fmod((float)$plVel * 10, 1) == 0.0) ? number_format((float)$plVel, 1) : number_format((float)$plVel, 2); ?>
+                                                        <span class="badge bg-info-subtle text-info-emphasis border border-info">
+                                                            <?= $velFmt ?> s
+                                                        </span>
+                                                    <?php else: ?>
+                                                        <span class="text-muted small">-</span>
+                                                    <?php endif; ?>
                                                 </td>
                                                 <td class="text-center">
                                                     <?php if ($metaTotal > 0): ?>
@@ -592,6 +604,7 @@
                                             <th class="text-center">Reps</th>
                                             <th class="text-center">Descanso</th>
                                             <th class="text-center">Peso</th>
+                                            <th class="text-center">Vel. Conteo</th>
                                             <th class="text-end pe-3">Acciones</th>
                                         </tr>
                                     </thead>
@@ -622,6 +635,7 @@
                                                 data-reps="<?= isset($ejExec['repeticiones']) && $ejExec['repeticiones'] !== '' ? (int)$ejExec['repeticiones'] : '' ?>"
                                                 data-descanso="<?= isset($ejExec['tiempodescanso']) && $ejExec['tiempodescanso'] !== '' ? (int)$ejExec['tiempodescanso'] : '' ?>"
                                                 data-peso="<?= isset($ejExec['peso']) && $ejExec['peso'] !== '' ? (float)$ejExec['peso'] : '' ?>"
+                                                data-velocidad="<?= isset($ejExec['velocidadconteo']) && $ejExec['velocidadconteo'] !== '' ? (float)$ejExec['velocidadconteo'] : '' ?>"
                                                 data-duracion="<?= esc($duracionLabel) ?>">
                                                 <td class="ps-3 fw-bold text-muted">#<?= $ejExec['idejecucionprograma'] ?></td>
                                                 <td>
@@ -702,6 +716,14 @@
                                                         <span class="text-muted small">-</span>
                                                     <?php endif; ?>
                                                 </td>
+                                                <td class="text-center">
+                                                    <?php if (isset($ejExec['velocidadconteo']) && $ejExec['velocidadconteo'] !== null && $ejExec['velocidadconteo'] !== ''): ?>
+                                                        <?php $velFmt = (fmod((float)$ejExec['velocidadconteo'] * 10, 1) == 0.0) ? number_format((float)$ejExec['velocidadconteo'], 1) : number_format((float)$ejExec['velocidadconteo'], 2); ?>
+                                                        <span class="badge bg-info-subtle text-info-emphasis border border-info px-2 py-1"><?= $velFmt ?> s</span>
+                                                    <?php else: ?>
+                                                        <span class="text-muted small">-</span>
+                                                    <?php endif; ?>
+                                                </td>
                                                 <td class="text-end pe-3">
                                                     <div class="btn-group btn-group-sm">
                                                         <a href="<?= base_url('ejecucionprograma/actual/' . $ejExec['idejecucionprograma']) ?>" class="btn btn-outline-primary" title="Ver Ejecución">
@@ -715,7 +737,7 @@
                                             </tr>
                                         <?php endforeach; ?>
                                         <tr id="filaSinResultadosEjecucion" class="d-none">
-                                            <td colspan="11" class="text-center py-4 text-muted">
+                                            <td colspan="12" class="text-center py-4 text-muted">
                                                 <i class="bi bi-funnel fs-4 d-block mb-1"></i>
                                                 No se encontraron registros de ejecución para los filtros seleccionados.
                                             </td>

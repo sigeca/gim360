@@ -121,6 +121,7 @@ class ProgramaClienteModel extends Model
                     'series'                => isset($pm['series']) ? (int)$pm['series'] : null,
                     'tiempodescanso'        => isset($pm['tiempodescanso']) ? (int)$pm['tiempodescanso'] : null,
                     'peso'                  => isset($pm['peso']) ? (float)$pm['peso'] : 0.0,
+                    'velocidadconteo'       => isset($pm['velocidadconteo']) && $pm['velocidadconteo'] !== '' ? (float)$pm['velocidadconteo'] : 1.0,
                     'fechainicio'           => $fechaInicioFinal,
                     'duracionsemana'        => $duracionSemanaFinal,
                 ]);

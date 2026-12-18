@@ -112,6 +112,7 @@ class PlanPersonalizado extends BaseController
             'rutinas'                => $this->rutinaModel->orderBy('idrutinapersonalizada', 'DESC')->findAll(),
             'idejercicioPreselected' => $idejercicioPreselected,
             'idrutinaPreselected'    => $idrutinaPreselected,
+            'velocidadesConteo'      => PlanPersonalizadoModel::VELOCIDADES_CONTEO,
             'module'                 => 'planpersonalizado',
         ];
 
@@ -121,15 +122,16 @@ class PlanPersonalizado extends BaseController
     public function save()
     {
         $rules = [
-            'nombre'         => 'permit_empty|min_length[3]|max_length[150]',
-            'idejercicio'    => 'required|is_natural_no_zero',
-            'fechainicio'    => 'permit_empty|valid_date[Y-m-d]',
-            'duracionsemana' => 'permit_empty|is_natural_no_zero',
-            'diassemanas'    => 'permit_empty|is_natural_no_zero',
-            'repeticiones'   => 'permit_empty|is_natural_no_zero',
-            'series'         => 'permit_empty|is_natural_no_zero',
-            'tiempodescanso' => 'permit_empty|is_natural',
-            'peso'           => 'permit_empty|numeric|greater_than_equal_to[0]',
+            'nombre'          => 'permit_empty|min_length[3]|max_length[150]',
+            'idejercicio'     => 'required|is_natural_no_zero',
+            'fechainicio'     => 'permit_empty|valid_date[Y-m-d]',
+            'duracionsemana'  => 'permit_empty|is_natural_no_zero',
+            'diassemanas'     => 'permit_empty|is_natural_no_zero',
+            'repeticiones'    => 'permit_empty|is_natural_no_zero',
+            'series'          => 'permit_empty|is_natural_no_zero',
+            'tiempodescanso'  => 'permit_empty|is_natural',
+            'peso'            => 'permit_empty|numeric|greater_than_equal_to[0]',
+            'velocidadconteo' => 'permit_empty|numeric|greater_than_equal_to[0.5]|less_than_equal_to[10]',
         ];
 
         if (!$this->validate($rules)) {
@@ -148,19 +150,21 @@ class PlanPersonalizado extends BaseController
         $diassemanas    = $this->request->getPost('diassemanas');
         $repeticiones   = $this->request->getPost('repeticiones');
         $series         = $this->request->getPost('series');
-        $tiempodescanso = $this->request->getPost('tiempodescanso');
-        $peso           = $this->request->getPost('peso');
+        $tiempodescanso  = $this->request->getPost('tiempodescanso');
+        $peso            = $this->request->getPost('peso');
+        $velocidadconteo = $this->request->getPost('velocidadconteo');
 
         $id = $this->planModel->insert([
-            'nombre'         => mb_substr($nombre, 0, 150),
-            'idejercicio'    => $idEjercicio,
-            'fechainicio'    => $fechainicio,
-            'duracionsemana' => $duracionsemana,
-            'diassemanas'    => ($diassemanas !== null && $diassemanas !== '') ? (int)$diassemanas : 3,
-            'repeticiones'   => ($repeticiones !== null && $repeticiones !== '') ? (int)$repeticiones : 12,
-            'series'         => ($series !== null && $series !== '') ? (int)$series : 3,
-            'tiempodescanso' => ($tiempodescanso !== null && $tiempodescanso !== '') ? (int)$tiempodescanso : 60,
-            'peso'           => ($peso !== null && $peso !== '') ? (float)$peso : 0.0,
+            'nombre'          => mb_substr($nombre, 0, 150),
+            'idejercicio'     => $idEjercicio,
+            'fechainicio'     => $fechainicio,
+            'duracionsemana'  => $duracionsemana,
+            'diassemanas'     => ($diassemanas !== null && $diassemanas !== '') ? (int)$diassemanas : 3,
+            'repeticiones'    => ($repeticiones !== null && $repeticiones !== '') ? (int)$repeticiones : 12,
+            'series'          => ($series !== null && $series !== '') ? (int)$series : 3,
+            'tiempodescanso'  => ($tiempodescanso !== null && $tiempodescanso !== '') ? (int)$tiempodescanso : 60,
+            'peso'            => ($peso !== null && $peso !== '') ? (float)$peso : 0.0,
+            'velocidadconteo' => ($velocidadconteo !== null && $velocidadconteo !== '') ? (float)$velocidadconteo : 1.0,
         ]);
 
         if (!$id) {
@@ -187,10 +191,11 @@ class PlanPersonalizado extends BaseController
         }
 
         $data = [
-            'title'      => 'Editar Plan de Ejercicio Personalizado #' . $id,
-            'plan'       => $plan,
-            'ejercicios' => $this->ejercicioModel->select('ejercicio.*, nombreespanol AS nombre')->orderBy('nombreespanol', 'ASC')->findAll(),
-            'module'     => 'planpersonalizado',
+            'title'             => 'Editar Plan de Ejercicio Personalizado #' . $id,
+            'plan'              => $plan,
+            'ejercicios'        => $this->ejercicioModel->select('ejercicio.*, nombreespanol AS nombre')->orderBy('nombreespanol', 'ASC')->findAll(),
+            'velocidadesConteo' => PlanPersonalizadoModel::VELOCIDADES_CONTEO,
+            'module'            => 'planpersonalizado',
         ];
 
         return view('planpersonalizado/planpersonalizado_edit', $data);
@@ -204,15 +209,16 @@ class PlanPersonalizado extends BaseController
         }
 
         $rules = [
-            'nombre'         => 'permit_empty|min_length[3]|max_length[150]',
-            'idejercicio'    => 'required|is_natural_no_zero',
-            'fechainicio'    => 'permit_empty|valid_date[Y-m-d]',
-            'duracionsemana' => 'permit_empty|is_natural_no_zero',
-            'diassemanas'    => 'permit_empty|is_natural_no_zero',
-            'repeticiones'   => 'permit_empty|is_natural_no_zero',
-            'series'         => 'permit_empty|is_natural_no_zero',
-            'tiempodescanso' => 'permit_empty|is_natural',
-            'peso'           => 'permit_empty|numeric|greater_than_equal_to[0]',
+            'nombre'          => 'permit_empty|min_length[3]|max_length[150]',
+            'idejercicio'     => 'required|is_natural_no_zero',
+            'fechainicio'     => 'permit_empty|valid_date[Y-m-d]',
+            'duracionsemana'  => 'permit_empty|is_natural_no_zero',
+            'diassemanas'     => 'permit_empty|is_natural_no_zero',
+            'repeticiones'    => 'permit_empty|is_natural_no_zero',
+            'series'          => 'permit_empty|is_natural_no_zero',
+            'tiempodescanso'  => 'permit_empty|is_natural',
+            'peso'            => 'permit_empty|numeric|greater_than_equal_to[0]',
+            'velocidadconteo' => 'permit_empty|numeric|greater_than_equal_to[0.5]|less_than_equal_to[10]',
         ];
 
         if (!$this->validate($rules)) {
@@ -231,19 +237,21 @@ class PlanPersonalizado extends BaseController
         $diassemanas    = $this->request->getPost('diassemanas');
         $repeticiones   = $this->request->getPost('repeticiones');
         $series         = $this->request->getPost('series');
-        $tiempodescanso = $this->request->getPost('tiempodescanso');
-        $peso           = $this->request->getPost('peso');
+        $tiempodescanso  = $this->request->getPost('tiempodescanso');
+        $peso            = $this->request->getPost('peso');
+        $velocidadconteo = $this->request->getPost('velocidadconteo');
 
         $this->planModel->update($id, [
-            'nombre'         => mb_substr($nombre, 0, 150),
-            'idejercicio'    => $idEjercicio,
-            'fechainicio'    => $fechainicio,
-            'duracionsemana' => $duracionsemana,
-            'diassemanas'    => ($diassemanas !== null && $diassemanas !== '') ? (int)$diassemanas : null,
-            'repeticiones'   => ($repeticiones !== null && $repeticiones !== '') ? (int)$repeticiones : null,
-            'series'         => ($series !== null && $series !== '') ? (int)$series : null,
-            'tiempodescanso' => ($tiempodescanso !== null && $tiempodescanso !== '') ? (int)$tiempodescanso : null,
-            'peso'           => ($peso !== null && $peso !== '') ? (float)$peso : null,
+            'nombre'          => mb_substr($nombre, 0, 150),
+            'idejercicio'     => $idEjercicio,
+            'fechainicio'     => $fechainicio,
+            'duracionsemana'  => $duracionsemana,
+            'diassemanas'     => ($diassemanas !== null && $diassemanas !== '') ? (int)$diassemanas : null,
+            'repeticiones'    => ($repeticiones !== null && $repeticiones !== '') ? (int)$repeticiones : null,
+            'series'          => ($series !== null && $series !== '') ? (int)$series : null,
+            'tiempodescanso'  => ($tiempodescanso !== null && $tiempodescanso !== '') ? (int)$tiempodescanso : null,
+            'peso'            => ($peso !== null && $peso !== '') ? (float)$peso : null,
+            'velocidadconteo' => ($velocidadconteo !== null && $velocidadconteo !== '') ? (float)$velocidadconteo : null,
         ]);
 
         return redirect()->to(base_url('planpersonalizado/actual/' . $id))->with('success', 'Plan de ejercicio personalizado actualizado exitosamente.');

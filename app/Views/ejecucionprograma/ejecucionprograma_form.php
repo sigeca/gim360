@@ -108,6 +108,37 @@
                                 </div>
                                 <div class="form-text small">Carga utilizada</div>
                             </div>
+                            <div class="col-12 col-md-4">
+                                <?php
+                                    $velOpciones = $velocidadesConteo ?? ['1.0', '1.5', '2.0', '2.5', '3.0', '3.5', '4.0'];
+                                    $velSel = old('velocidadconteo', $velocidadconteoPreselected ?? '');
+                                    $velEnOpciones = false;
+                                    foreach ($velOpciones as $vOpt) {
+                                        if ($velSel !== '' && $velSel !== null && (float)$velSel === (float)$vOpt) {
+                                            $velEnOpciones = true;
+                                            break;
+                                        }
+                                    }
+                                ?>
+                                <label for="velocidadconteo" class="form-label fw-semibold small">Velocidad de Conteo (seg)</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-white"><i class="bi bi-speedometer text-info"></i></span>
+                                    <select name="velocidadconteo" id="velocidadconteo" class="form-select" aria-describedby="velocidadconteo-help">
+                                        <option value="">-- Seleccionar --</option>
+                                        <?php foreach ($velOpciones as $vel): ?>
+                                            <option value="<?= esc($vel) ?>" <?= ($velSel !== '' && $velSel !== null && (float)$velSel === (float)$vel) ? 'selected' : '' ?>>
+                                                <?= esc($vel) ?> seg
+                                            </option>
+                                        <?php endforeach; ?>
+                                        <?php if ($velSel !== '' && $velSel !== null && !$velEnOpciones): ?>
+                                            <option value="<?= esc(number_format((float)$velSel, 2, '.', '')) ?>" selected>
+                                                <?= esc(rtrim(rtrim(number_format((float)$velSel, 2, '.', ''), '0'), '.')) ?> seg
+                                            </option>
+                                        <?php endif; ?>
+                                    </select>
+                                </div>
+                                <div id="velocidadconteo-help" class="form-text small">Ritmo de ejecución por conteo (1.0 a 4.0 s)</div>
+                            </div>
                         </div>
                     </div>
 
@@ -129,12 +160,36 @@
 <?= $this->section('scripts') ?>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        function setSelectByFloat(selectEl, rawVal) {
+            if (!selectEl || rawVal === null || rawVal === undefined || rawVal === '') return false;
+            const target = parseFloat(rawVal);
+            if (isNaN(target)) return false;
+            for (const opt of selectEl.options) {
+                if (opt.value !== '' && parseFloat(opt.value) === target) {
+                    selectEl.value = opt.value;
+                    return true;
+                }
+            }
+            const formatted = target.toFixed(1);
+            const newOpt = document.createElement('option');
+            newOpt.value = formatted;
+            newOpt.textContent = formatted + ' seg';
+            selectEl.appendChild(newOpt);
+            selectEl.value = formatted;
+            return true;
+        }
+
         const params = new URLSearchParams(window.location.search);
         ['idprogramacliente', 'idejercicio', 'series', 'repeticiones', 'tiempodescanso', 'peso'].forEach(function (name) {
             const val = params.get(name);
             const el = document.getElementById(name);
             if (val && el && !el.value) el.value = val;
         });
+        const velParam = params.get('velocidadconteo');
+        const velElInit = document.getElementById('velocidadconteo');
+        if (velParam && velElInit && !velElInit.value) {
+            setSelectByFloat(velElInit, velParam);
+        }
 
         const pcSelect = document.getElementById('idprogramacliente');
         const ejSelect = document.getElementById('idejercicio');
@@ -149,11 +204,12 @@
             fetch('<?= base_url('ejecucionprograma/plan-defaults') ?>?idprogramacliente=' + encodeURIComponent(pcId) + '&idejercicio=' + encodeURIComponent(ejId))
                 .then(r => r.json())
                 .then(data => {
-                    if (data && (data.series !== undefined || data.repeticiones !== undefined)) {
+                    if (data && (data.series !== undefined || data.repeticiones !== undefined || data.velocidadconteo !== undefined)) {
                         const seriesEl = document.getElementById('series');
                         const repsEl   = document.getElementById('repeticiones');
                         const restEl   = document.getElementById('tiempodescanso');
                         const pesoEl   = document.getElementById('peso');
+                        const velEl    = document.getElementById('velocidadconteo');
 
                         let loaded = false;
                         if (seriesEl && (!seriesEl.value || seriesEl.value === '0') && data.series !== null && data.series !== undefined) {
@@ -171,6 +227,11 @@
                         if (pesoEl && (!pesoEl.value || pesoEl.value === '0' || pesoEl.value === '0.00') && data.peso !== null && data.peso !== undefined) {
                             pesoEl.value = parseFloat(data.peso).toFixed(2);
                             loaded = true;
+                        }
+                        if (velEl && !velEl.value && data.velocidadconteo !== null && data.velocidadconteo !== undefined) {
+                            if (setSelectByFloat(velEl, data.velocidadconteo)) {
+                                loaded = true;
+                            }
                         }
 
                         if (loaded && hintEl) {

@@ -189,7 +189,7 @@
                             <div class="card-body p-4">
                                 <?php if ($embedUrl): ?>
                                     <div class="ratio ratio-16x9 rounded-3 shadow-sm overflow-hidden mb-3">
-                                        <iframe src="<?= $embedUrl ?>" title="Video de <?= esc($receta['nombre']) ?>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                        <iframe src="<?= $embedUrl ?>" title="Video de <?= esc($receta['nombre']) ?>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                                     </div>
                                 <?php endif; ?>
                                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 bg-light rounded-3 border">

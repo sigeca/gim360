@@ -240,7 +240,8 @@
                                         <th class="text-center">Hora Fin</th>
                                         <th class="text-center">Series</th>
                                         <th class="text-center">Repeticiones</th>
-                                        <th class="text-center pe-4">Descanso</th>
+                                        <th class="text-center">Descanso</th>
+                                        <th class="text-center pe-4">Vel. Conteo</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -302,10 +303,20 @@
                                                     <span class="text-muted small">-</span>
                                                 <?php endif; ?>
                                             </td>
-                                            <td class="text-center pe-4">
+                                            <td class="text-center">
                                                 <?php if (isset($ej['tiempodescanso']) && $ej['tiempodescanso'] !== null && $ej['tiempodescanso'] !== ''): ?>
                                                     <span class="badge bg-light text-dark border px-2 py-1 font-monospace">
                                                         <i class="bi bi-stopwatch text-warning me-1"></i><?= esc($ej['tiempodescanso']) ?> s
+                                                    </span>
+                                                <?php else: ?>
+                                                    <span class="text-muted small">-</span>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td class="text-center pe-4">
+                                                <?php if (isset($ej['velocidadconteo']) && $ej['velocidadconteo'] !== null && $ej['velocidadconteo'] !== ''): ?>
+                                                    <?php $velFmt = (fmod((float)$ej['velocidadconteo'] * 10, 1) == 0.0) ? number_format((float)$ej['velocidadconteo'], 1) : number_format((float)$ej['velocidadconteo'], 2); ?>
+                                                    <span class="badge bg-info-subtle text-info-emphasis border border-info px-2 py-1 font-monospace">
+                                                        <i class="bi bi-speedometer me-1"></i><?= $velFmt ?> s
                                                     </span>
                                                 <?php else: ?>
                                                     <span class="text-muted small">-</span>

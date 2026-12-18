@@ -181,6 +181,19 @@
                                                 <?php endif; ?>
                                             </td>
                                         </tr>
+                                        <tr>
+                                            <th class="table-light text-muted">Velocidad de Conteo</th>
+                                            <td>
+                                                <?php if (isset($plan['velocidadconteo']) && $plan['velocidadconteo'] !== null && $plan['velocidadconteo'] !== ''): ?>
+                                                    <?php $velFmt = (fmod((float)$plan['velocidadconteo'] * 10, 1) == 0.0) ? number_format((float)$plan['velocidadconteo'], 1) : number_format((float)$plan['velocidadconteo'], 2); ?>
+                                                    <span class="badge bg-info-subtle text-info-emphasis border border-info px-3 py-2 fs-6">
+                                                        <i class="bi bi-speedometer me-1"></i><?= $velFmt ?> seg
+                                                    </span>
+                                                <?php else: ?>
+                                                    <span class="text-muted fst-italic">No especificada</span>
+                                                <?php endif; ?>
+                                            </td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -218,7 +231,7 @@
                         <div class="mt-4 pt-3 border-top">
                             <h6 class="fw-bold text-dark mb-3"><i class="bi bi-youtube text-danger me-2"></i>Video Demostrativo del Ejercicio</h6>
                             <div class="ratio ratio-16x9 shadow-sm rounded overflow-hidden" style="max-height: 380px;">
-                                <iframe src="https://www.youtube.com/embed/<?= esc($youtubeId) ?>" title="YouTube video" allowfullscreen></iframe>
+                                <iframe src="https://www.youtube.com/embed/<?= esc($youtubeId) ?>" title="YouTube video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                             </div>
                         </div>
                     <?php endif; ?>

@@ -103,6 +103,37 @@
                                 </div>
                                 <div class="form-text small">Carga utilizada</div>
                             </div>
+                            <div class="col-12 col-md-4">
+                                <?php
+                                    $velOpciones = $velocidadesConteo ?? ['1.0', '1.5', '2.0', '2.5', '3.0', '3.5', '4.0'];
+                                    $velSel = old('velocidadconteo', $ejecucion['velocidadconteo'] ?? '');
+                                    $velEnOpciones = false;
+                                    foreach ($velOpciones as $vOpt) {
+                                        if ($velSel !== '' && $velSel !== null && (float)$velSel === (float)$vOpt) {
+                                            $velEnOpciones = true;
+                                            break;
+                                        }
+                                    }
+                                ?>
+                                <label for="velocidadconteo" class="form-label fw-semibold small">Velocidad de Conteo (seg)</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-white"><i class="bi bi-speedometer text-info"></i></span>
+                                    <select name="velocidadconteo" id="velocidadconteo" class="form-select" aria-describedby="velocidadconteo-help">
+                                        <option value="">-- Sin especificar --</option>
+                                        <?php foreach ($velOpciones as $vel): ?>
+                                            <option value="<?= esc($vel) ?>" <?= ($velSel !== '' && $velSel !== null && (float)$velSel === (float)$vel) ? 'selected' : '' ?>>
+                                                <?= esc($vel) ?> seg
+                                            </option>
+                                        <?php endforeach; ?>
+                                        <?php if ($velSel !== '' && $velSel !== null && !$velEnOpciones): ?>
+                                            <option value="<?= esc(number_format((float)$velSel, 2, '.', '')) ?>" selected>
+                                                <?= esc(rtrim(rtrim(number_format((float)$velSel, 2, '.', ''), '0'), '.')) ?> seg
+                                            </option>
+                                        <?php endif; ?>
+                                    </select>
+                                </div>
+                                <div id="velocidadconteo-help" class="form-text small">Ritmo de ejecución por conteo (1.0 a 4.0 s)</div>
+                            </div>
                         </div>
                     </div>
 

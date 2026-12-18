@@ -2178,6 +2178,7 @@ class GimApiController extends ResourceController
                             'series'                 => $pl['series'] ?? null,
                             'tiempodescanso'         => $pl['tiempodescanso'] ?? null,
                             'peso'                   => $pl['peso'] ?? null,
+                            'velocidadconteo'        => $pl['velocidadconteo'] ?? null,
                             'idrutinaejercicio'      => (int)($r['idrutinaejercicio'] ?? $r['idrutinapersonalizada']),
                             'rutina_nombre'          => $r['rutina_nombre'] ?? ($r['nombre'] ?? ''),
                             'idprogramaentrenamiento'=> (int)$pc['idprogramaentrenamiento'],
@@ -2323,21 +2324,23 @@ class GimApiController extends ResourceController
             $horaInicio = date('H:i:s', $nowTs - ($duracionMinutos * 60));
         }
 
-        $series         = (isset($input['series']) && $input['series'] !== '') ? (int)$input['series'] : null;
-        $repeticiones   = (isset($input['repeticiones']) && $input['repeticiones'] !== '') ? (int)$input['repeticiones'] : null;
-        $tiempodescanso = (isset($input['tiempodescanso']) && $input['tiempodescanso'] !== '') ? (int)$input['tiempodescanso'] : null;
-        $peso           = (isset($input['peso']) && $input['peso'] !== '') ? (float)$input['peso'] : null;
+        $series          = (isset($input['series']) && $input['series'] !== '') ? (int)$input['series'] : null;
+        $repeticiones    = (isset($input['repeticiones']) && $input['repeticiones'] !== '') ? (int)$input['repeticiones'] : null;
+        $tiempodescanso  = (isset($input['tiempodescanso']) && $input['tiempodescanso'] !== '') ? (int)$input['tiempodescanso'] : null;
+        $peso            = (isset($input['peso']) && $input['peso'] !== '') ? (float)$input['peso'] : null;
+        $velocidadconteo = (isset($input['velocidadconteo']) && $input['velocidadconteo'] !== '') ? (float)$input['velocidadconteo'] : null;
 
         $ejecModel = new EjecucionProgramaModel();
 
         // Si los campos de volumen/carga no fueron especificados en la petición, auto-completar desde el plan asignado
-        if ($series === null || $repeticiones === null || $tiempodescanso === null || $peso === null) {
+        if ($series === null || $repeticiones === null || $tiempodescanso === null || $peso === null || $velocidadconteo === null) {
             $defaults = $ejecModel->getPlanDefaults($idProgramaCliente, $idEjercicio);
             if ($defaults) {
                 if ($series === null && isset($defaults['series'])) $series = (int)$defaults['series'];
                 if ($repeticiones === null && isset($defaults['repeticiones'])) $repeticiones = (int)$defaults['repeticiones'];
                 if ($tiempodescanso === null && isset($defaults['tiempodescanso'])) $tiempodescanso = (int)$defaults['tiempodescanso'];
                 if ($peso === null && isset($defaults['peso'])) $peso = (float)$defaults['peso'];
+                if ($velocidadconteo === null && isset($defaults['velocidadconteo'])) $velocidadconteo = (float)$defaults['velocidadconteo'];
             }
         }
 
@@ -2351,6 +2354,7 @@ class GimApiController extends ResourceController
             'repeticiones'      => $repeticiones,
             'tiempodescanso'    => $tiempodescanso,
             'peso'              => $peso,
+            'velocidadconteo'   => $velocidadconteo,
         ]);
 
         if (!$id) {
@@ -2393,6 +2397,7 @@ class GimApiController extends ResourceController
         if (isset($input['repeticiones']) && $input['repeticiones'] !== '') $updateData['repeticiones'] = (int)$input['repeticiones'];
         if (isset($input['tiempodescanso']) && $input['tiempodescanso'] !== '') $updateData['tiempodescanso'] = (int)$input['tiempodescanso'];
         if (isset($input['peso']) && $input['peso'] !== '') $updateData['peso'] = (float)$input['peso'];
+        if (isset($input['velocidadconteo']) && $input['velocidadconteo'] !== '') $updateData['velocidadconteo'] = (float)$input['velocidadconteo'];
 
         $ejecModel->update($id, $updateData);
         $updated = $ejecModel->getEjecucionWithDetails($id);
@@ -2775,6 +2780,7 @@ class GimApiController extends ResourceController
         $diassemanas = isset($input['diassemanas']) && $input['diassemanas'] !== '' ? (int)$input['diassemanas'] : 3;
         $tiempodescanso = isset($input['tiempodescanso']) && $input['tiempodescanso'] !== '' ? (int)$input['tiempodescanso'] : 60;
         $peso = isset($input['peso']) && $input['peso'] !== '' ? (float)$input['peso'] : 0.0;
+        $velocidadconteo = isset($input['velocidadconteo']) && $input['velocidadconteo'] !== '' ? (float)$input['velocidadconteo'] : 1.0;
 
         $fechaInicioPlan = !empty($input['fechainicio']) ? $input['fechainicio'] : (!empty($input['fecha_inicio']) ? $input['fecha_inicio'] : date('Y-m-d'));
         $duracionSemanaPlan = !empty($input['duracionsemana']) ? (int)$input['duracionsemana'] : (!empty($input['duracionsemanas']) ? (int)$input['duracionsemanas'] : (!empty($input['duracion_semanas']) ? (int)$input['duracion_semanas'] : 4));
@@ -2785,15 +2791,16 @@ class GimApiController extends ResourceController
         if ($rutinaPers) {
             $planPersModel = new \App\Models\PlanPersonalizadoModel();
             $idPlan = $planPersModel->insert([
-                'nombre'         => $nombrePlan,
-                'idejercicio'    => $idEjercicio,
-                'diassemanas'    => $diassemanas > 0 ? $diassemanas : 3,
-                'repeticiones'   => $repeticiones > 0 ? $repeticiones : 12,
-                'series'         => $series > 0 ? $series : 3,
-                'tiempodescanso' => $tiempodescanso >= 0 ? $tiempodescanso : 60,
-                'peso'           => $peso >= 0 ? $peso : 0.0,
-                'fechainicio'    => $fechaInicioPlan,
-                'duracionsemana' => $duracionSemanaPlan,
+                'nombre'          => $nombrePlan,
+                'idejercicio'     => $idEjercicio,
+                'diassemanas'     => $diassemanas > 0 ? $diassemanas : 3,
+                'repeticiones'    => $repeticiones > 0 ? $repeticiones : 12,
+                'series'          => $series > 0 ? $series : 3,
+                'tiempodescanso'  => $tiempodescanso >= 0 ? $tiempodescanso : 60,
+                'peso'            => $peso >= 0 ? $peso : 0.0,
+                'velocidadconteo' => $velocidadconteo > 0 ? $velocidadconteo : 1.0,
+                'fechainicio'     => $fechaInicioPlan,
+                'duracionsemana'  => $duracionSemanaPlan,
             ]);
 
             if (!$idPlan) {
@@ -2918,6 +2925,9 @@ class GimApiController extends ResourceController
         if (isset($input['peso']) && $input['peso'] !== '') {
             $updateData['peso'] = (float)$input['peso'];
         }
+        if (isset($input['velocidadconteo']) && $input['velocidadconteo'] !== '') {
+            $updateData['velocidadconteo'] = (float)$input['velocidadconteo'];
+        }
         if (!empty($input['fechainicio'])) {
             $updateData['fechainicio'] = $input['fechainicio'];
         } elseif (!empty($input['fecha_inicio'])) {
@@ -2950,6 +2960,7 @@ class GimApiController extends ResourceController
         }
 
         // 2. Si no es personalizado, verificar en planes modelo
+        unset($updateData['velocidadconteo'], $updateData['fechainicio'], $updateData['duracionsemana']);
         $planModel = new PlanEjercicioModel();
         $planExistente = $planModel->find($idPlan);
         if (!$planExistente) {

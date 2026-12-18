@@ -155,6 +155,8 @@
                                             <div class="ratio ratio-16x9 rounded overflow-hidden shadow-sm">
                                                 <iframe src="https://www.youtube.com/embed/<?= esc($youtubeId) ?>" 
                                                         title="Video del Ejercicio" 
+                                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                                        referrerpolicy="strict-origin-when-cross-origin"
                                                         allowfullscreen></iframe>
                                             </div>
                                         </div>

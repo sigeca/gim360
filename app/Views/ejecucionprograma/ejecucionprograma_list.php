@@ -51,13 +51,14 @@
                         <th class="text-center">Reps</th>
                         <th class="text-center">Descanso</th>
                         <th class="text-center">Peso</th>
+                        <th class="text-center">Vel. Conteo</th>
                         <th class="text-end pe-4">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($ejecuciones)): ?>
                         <tr>
-                            <td colspan="12" class="text-center py-5 text-muted">No se encontraron registros de ejecución de programas.</td>
+                            <td colspan="13" class="text-center py-5 text-muted">No se encontraron registros de ejecución de programas.</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($ejecuciones as $e): ?>
@@ -155,6 +156,14 @@
                                 <td class="text-center">
                                     <?php if (isset($e['peso']) && $e['peso'] !== null && $e['peso'] !== ''): ?>
                                         <span class="badge bg-danger-subtle text-danger border border-danger px-2 py-1"><?= number_format((float)$e['peso'], 2) ?> kg</span>
+                                    <?php else: ?>
+                                        <span class="text-muted small">-</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="text-center">
+                                    <?php if (isset($e['velocidadconteo']) && $e['velocidadconteo'] !== null && $e['velocidadconteo'] !== ''): ?>
+                                        <?php $velFmt = (fmod((float)$e['velocidadconteo'] * 10, 1) == 0.0) ? number_format((float)$e['velocidadconteo'], 1) : number_format((float)$e['velocidadconteo'], 2); ?>
+                                        <span class="badge bg-info-subtle text-info-emphasis border border-info px-2 py-1"><?= $velFmt ?> s</span>
                                     <?php else: ?>
                                         <span class="text-muted small">-</span>
                                     <?php endif; ?>

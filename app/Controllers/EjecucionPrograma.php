@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Models\EjecucionProgramaModel;
 use App\Models\ProgramaClienteModel;
 use App\Models\EjercicioModel;
+use App\Models\PlanPersonalizadoModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 class EjecucionPrograma extends BaseController
@@ -93,15 +94,17 @@ class EjecucionPrograma extends BaseController
         $repeticionesPreselected      = $this->request->getGet('repeticiones');
         $tiempodescansoPreselected    = $this->request->getGet('tiempodescanso');
         $pesoPreselected              = $this->request->getGet('peso');
+        $velocidadconteoPreselected   = $this->request->getGet('velocidadconteo');
 
         // Si se reciben programa y ejercicio pero no se recibieron los parámetros de carga/volumen, buscarlos del plan
-        if ($idProgramaClientePreselected && $idEjercicioPreselected && ($seriesPreselected === null || $repeticionesPreselected === null)) {
+        if ($idProgramaClientePreselected && $idEjercicioPreselected && ($seriesPreselected === null || $repeticionesPreselected === null || $velocidadconteoPreselected === null)) {
             $defaults = $this->ejecucionModel->getPlanDefaults((int)$idProgramaClientePreselected, (int)$idEjercicioPreselected);
             if ($defaults) {
                 if ($seriesPreselected === null && isset($defaults['series'])) $seriesPreselected = $defaults['series'];
                 if ($repeticionesPreselected === null && isset($defaults['repeticiones'])) $repeticionesPreselected = $defaults['repeticiones'];
                 if ($tiempodescansoPreselected === null && isset($defaults['tiempodescanso'])) $tiempodescansoPreselected = $defaults['tiempodescanso'];
                 if ($pesoPreselected === null && isset($defaults['peso'])) $pesoPreselected = $defaults['peso'];
+                if ($velocidadconteoPreselected === null && isset($defaults['velocidadconteo'])) $velocidadconteoPreselected = $defaults['velocidadconteo'];
             }
         }
 
@@ -118,6 +121,8 @@ class EjecucionPrograma extends BaseController
             'repeticionesPreselected'      => $repeticionesPreselected,
             'tiempodescansoPreselected'    => $tiempodescansoPreselected,
             'pesoPreselected'              => $pesoPreselected,
+            'velocidadconteoPreselected'   => $velocidadconteoPreselected,
+            'velocidadesConteo'            => PlanPersonalizadoModel::VELOCIDADES_CONTEO,
             'module'                       => 'ejecucionprograma',
         ];
 
@@ -147,29 +152,32 @@ class EjecucionPrograma extends BaseController
             'repeticiones'      => 'permit_empty|is_natural',
             'tiempodescanso'    => 'permit_empty|is_natural',
             'peso'              => 'permit_empty|numeric',
+            'velocidadconteo'   => 'permit_empty|numeric|greater_than_equal_to[0.5]|less_than_equal_to[10]',
         ];
 
         if (!$this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $horafin        = $this->request->getPost('horafin');
-        $series         = $this->request->getPost('series');
-        $repeticiones   = $this->request->getPost('repeticiones');
-        $tiempodescanso = $this->request->getPost('tiempodescanso');
-        $peso           = $this->request->getPost('peso');
+        $horafin         = $this->request->getPost('horafin');
+        $series          = $this->request->getPost('series');
+        $repeticiones    = $this->request->getPost('repeticiones');
+        $tiempodescanso  = $this->request->getPost('tiempodescanso');
+        $peso            = $this->request->getPost('peso');
+        $velocidadconteo = $this->request->getPost('velocidadconteo');
 
         $idProgCliente = (int)$this->request->getPost('idprogramacliente');
         $idEjercicio   = (int)$this->request->getPost('idejercicio');
 
         // Si los campos de volumen/carga vienen vacíos, auto-completar desde el plan de entrenamiento
-        if ($series === '' || $series === null || $repeticiones === '' || $repeticiones === null || $tiempodescanso === '' || $tiempodescanso === null || $peso === '' || $peso === null) {
+        if ($series === '' || $series === null || $repeticiones === '' || $repeticiones === null || $tiempodescanso === '' || $tiempodescanso === null || $peso === '' || $peso === null || $velocidadconteo === '' || $velocidadconteo === null) {
             $defaults = $this->ejecucionModel->getPlanDefaults($idProgCliente, $idEjercicio);
             if ($defaults) {
                 if (($series === '' || $series === null) && isset($defaults['series'])) $series = $defaults['series'];
                 if (($repeticiones === '' || $repeticiones === null) && isset($defaults['repeticiones'])) $repeticiones = $defaults['repeticiones'];
                 if (($tiempodescanso === '' || $tiempodescanso === null) && isset($defaults['tiempodescanso'])) $tiempodescanso = $defaults['tiempodescanso'];
                 if (($peso === '' || $peso === null) && isset($defaults['peso'])) $peso = $defaults['peso'];
+                if (($velocidadconteo === '' || $velocidadconteo === null) && isset($defaults['velocidadconteo'])) $velocidadconteo = $defaults['velocidadconteo'];
             }
         }
 
@@ -183,6 +191,7 @@ class EjecucionPrograma extends BaseController
             'repeticiones'      => ($repeticiones !== '' && $repeticiones !== null) ? (int)$repeticiones : null,
             'tiempodescanso'    => ($tiempodescanso !== '' && $tiempodescanso !== null) ? (int)$tiempodescanso : null,
             'peso'              => ($peso !== '' && $peso !== null) ? (float)$peso : null,
+            'velocidadconteo'   => ($velocidadconteo !== '' && $velocidadconteo !== null) ? (float)$velocidadconteo : null,
         ]);
 
         return redirect()->to(base_url('ejecucionprograma/actual/' . $id))->with('success', 'Ejecución de ejercicio registrada exitosamente.');
@@ -204,6 +213,7 @@ class EjecucionPrograma extends BaseController
             'ejecucion'         => $ejecucion,
             'programasClientes' => $programasClientes,
             'ejercicios'        => $ejercicios,
+            'velocidadesConteo' => PlanPersonalizadoModel::VELOCIDADES_CONTEO,
             'module'            => 'ejecucionprograma',
         ];
 
@@ -227,17 +237,19 @@ class EjecucionPrograma extends BaseController
             'repeticiones'      => 'permit_empty|is_natural',
             'tiempodescanso'    => 'permit_empty|is_natural',
             'peso'              => 'permit_empty|numeric',
+            'velocidadconteo'   => 'permit_empty|numeric|greater_than_equal_to[0.5]|less_than_equal_to[10]',
         ];
 
         if (!$this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $horafin        = $this->request->getPost('horafin');
-        $series         = $this->request->getPost('series');
-        $repeticiones   = $this->request->getPost('repeticiones');
-        $tiempodescanso = $this->request->getPost('tiempodescanso');
-        $peso           = $this->request->getPost('peso');
+        $horafin         = $this->request->getPost('horafin');
+        $series          = $this->request->getPost('series');
+        $repeticiones    = $this->request->getPost('repeticiones');
+        $tiempodescanso  = $this->request->getPost('tiempodescanso');
+        $peso            = $this->request->getPost('peso');
+        $velocidadconteo = $this->request->getPost('velocidadconteo');
 
         $this->ejecucionModel->update($id, [
             'idprogramacliente' => $this->request->getPost('idprogramacliente'),
@@ -249,6 +261,7 @@ class EjecucionPrograma extends BaseController
             'repeticiones'      => ($repeticiones !== '' && $repeticiones !== null) ? (int)$repeticiones : null,
             'tiempodescanso'    => ($tiempodescanso !== '' && $tiempodescanso !== null) ? (int)$tiempodescanso : null,
             'peso'              => ($peso !== '' && $peso !== null) ? (float)$peso : null,
+            'velocidadconteo'   => ($velocidadconteo !== '' && $velocidadconteo !== null) ? (float)$velocidadconteo : null,
         ]);
 
         return redirect()->to(base_url('ejecucionprograma/actual/' . $id))->with('success', 'Ejecución de programa actualizada exitosamente.');

@@ -10,9 +10,25 @@
         <?php else: ?>
             <?php
                 $youtubeEmbedUrl = null;
+                $directVideoUrl  = null;
+                $resolvedVideoHref = $equipo['video'] ?? null;
                 if (!empty($equipo['video'])) {
-                    if (preg_match('%(?:youtube(?:-nocookie)?\.com/(?:[^/]+/.+/|(?:v|e(?:mbed)?)/|.*[?&]v=)|youtu\.be/|youtube\.com/shorts/)([^"&?/\s]{11})%i', $equipo['video'], $match)) {
+                    $rawVid = trim($equipo['video']);
+                    // Si apunta a repositorio/ (local o educaysoft.org) y existe en el servidor actual, resolver con base_url()
+                    if (preg_match('%(?:^|/)repositorio/(.+)$%i', $rawVid, $repoMatch)) {
+                        $relRepoPath = 'repositorio/' . ltrim($repoMatch[1], '/');
+                        $baseDirCheck = defined('ROOTPATH') ? rtrim(ROOTPATH, '/\\') : dirname(__DIR__, 3);
+                        if (is_file($baseDirCheck . '/' . $relRepoPath)) {
+                            $resolvedVideoHref = base_url($relRepoPath);
+                        }
+                    } elseif (!preg_match('%^https?://%i', $rawVid)) {
+                        $resolvedVideoHref = base_url(ltrim($rawVid, '/'));
+                    }
+
+                    if (preg_match('%(?:youtube(?:-nocookie)?\.com/(?:[^/]+/.+/|(?:v|e(?:mbed)?)/|.*[?&]v=)|youtu\.be/|youtube\.com/shorts/)([^"&?/\s]{11})%i', $rawVid, $match)) {
                         $youtubeEmbedUrl = 'https://www.youtube.com/embed/' . $match[1];
+                    } elseif (preg_match('%\.(mp4|webm|ogg)(?:\?.*)?$%i', $rawVid)) {
+                        $directVideoUrl = $resolvedVideoHref;
                     }
                 }
             ?>
@@ -159,8 +175,13 @@
                                         <th class="table-light text-muted">Video de Uso / Guía</th>
                                         <td>
                                             <?php if (!empty($equipo['video'])): ?>
-                                                <a href="<?= esc($equipo['video']) ?>" target="_blank" class="btn btn-outline-danger btn-sm">
-                                                    <i class="bi bi-youtube me-1"></i>Ver en YouTube <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                                <a href="<?= esc($resolvedVideoHref) ?>" target="_blank" class="btn btn-outline-danger btn-sm">
+                                                    <?php if ($youtubeEmbedUrl): ?>
+                                                        <i class="bi bi-youtube me-1"></i>Ver en YouTube
+                                                    <?php else: ?>
+                                                        <i class="bi bi-camera-video-fill me-1"></i>Ver Video Demostrativo
+                                                    <?php endif; ?>
+                                                    <i class="bi bi-box-arrow-up-right ms-1"></i>
                                                 </a>
                                                 <small class="d-block text-muted font-monospace mt-1"><?= esc($equipo['video']) ?></small>
                                             <?php else: ?>
@@ -225,24 +246,36 @@
                     <?php if (!empty($equipo['video'])): ?>
                         <div class="mb-4 border-top pt-4">
                             <h6 class="fw-bold text-dark mb-3 d-flex align-items-center">
-                                <i class="bi bi-youtube text-danger me-2 fs-5"></i>Video Demostrativo y Guía de Uso del Equipo:
+                                <i class="bi <?= $youtubeEmbedUrl ? 'bi-youtube' : 'bi-camera-video-fill' ?> text-danger me-2 fs-5"></i>Video Demostrativo y Guía de Uso del Equipo:
                             </h6>
                             <div class="p-3 bg-light rounded-4 border">
                                 <?php if ($youtubeEmbedUrl): ?>
                                     <div class="ratio ratio-16x9 rounded-3 shadow-sm overflow-hidden mb-3">
-                                        <iframe src="<?= $youtubeEmbedUrl ?>" title="Video de <?= esc($equipo['nombre']) ?>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                        <iframe src="<?= $youtubeEmbedUrl ?>" title="Video de <?= esc($equipo['nombre']) ?>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                                    </div>
+                                <?php elseif ($directVideoUrl): ?>
+                                    <div class="text-center bg-dark rounded-3 shadow-sm overflow-hidden mb-3 p-2">
+                                        <video controls preload="metadata" playsinline class="rounded" style="max-height: 520px; max-width: 100%; width: auto;">
+                                            <source src="<?= esc($directVideoUrl) ?>" type="video/mp4">
+                                            Su navegador no soporta la reproducción directa de video HTML5.
+                                        </video>
                                     </div>
                                 <?php endif; ?>
                                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                                     <div class="d-flex align-items-center gap-2">
                                         <i class="bi bi-play-circle-fill text-danger fs-4"></i>
                                         <div>
-                                            <span class="fw-semibold text-dark">Enlace del video tutorial:</span>
+                                            <span class="fw-semibold text-dark">Enlace del video demostrativo:</span>
                                             <small class="d-block text-muted font-monospace"><?= esc($equipo['video']) ?></small>
                                         </div>
                                     </div>
-                                    <a href="<?= esc($equipo['video']) ?>" target="_blank" class="btn btn-danger btn-sm">
-                                        <i class="bi bi-youtube me-1"></i>Ver en YouTube <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                    <a href="<?= esc($resolvedVideoHref) ?>" target="_blank" class="btn btn-danger btn-sm">
+                                        <?php if ($youtubeEmbedUrl): ?>
+                                            <i class="bi bi-youtube me-1"></i>Ver en YouTube
+                                        <?php else: ?>
+                                            <i class="bi bi-play-btn-fill me-1"></i>Abrir Video Demostrativo
+                                        <?php endif; ?>
+                                        <i class="bi bi-box-arrow-up-right ms-1"></i>
                                     </a>
                                 </div>
                             </div>

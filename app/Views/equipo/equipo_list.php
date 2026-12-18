@@ -84,8 +84,19 @@
                                         <?= esc($e['nombre']) ?>
                                     </a>
                                     <?php if (!empty($e['video'])): ?>
-                                        <a href="<?= esc($e['video']) ?>" target="_blank" class="badge bg-danger-subtle text-danger border border-danger-subtle text-decoration-none ms-1" title="Ver video en YouTube">
-                                            <i class="bi bi-youtube me-1"></i>Video
+                                        <?php
+                                            $listVidHref = $e['video'];
+                                            $isYtList = preg_match('%(?:youtube|youtu\.be)%i', $listVidHref);
+                                            if (preg_match('%(?:^|/)repositorio/(.+)$%i', $listVidHref, $rmList)) {
+                                                $relList = 'repositorio/' . ltrim($rmList[1], '/');
+                                                $bdList = defined('ROOTPATH') ? rtrim(ROOTPATH, '/\\') : dirname(__DIR__, 3);
+                                                if (is_file($bdList . '/' . $relList)) {
+                                                    $listVidHref = base_url($relList);
+                                                }
+                                            }
+                                        ?>
+                                        <a href="<?= esc($listVidHref) ?>" target="_blank" class="badge bg-danger-subtle text-danger border border-danger-subtle text-decoration-none ms-1" title="Ver video demostrativo">
+                                            <i class="bi <?= $isYtList ? 'bi-youtube' : 'bi-camera-video-fill' ?> me-1"></i>Video
                                         </a>
                                     <?php endif; ?>
                                     <?php if (!empty($e['modelo'])): ?>

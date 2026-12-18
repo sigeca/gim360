@@ -101,23 +101,53 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-4 mb-3">
+                        <div class="col-md-3 mb-3">
                             <label for="series" class="form-label fw-semibold">
                                 <i class="bi bi-layers text-secondary me-1"></i>Series
                             </label>
                             <input type="number" name="series" id="series" class="form-control" min="1" step="1" value="<?= esc(old('series', $plan['series'] ?? 3)) ?>">
                         </div>
-                        <div class="col-md-4 mb-3">
+                        <div class="col-md-3 mb-3">
                             <label for="tiempodescanso" class="form-label fw-semibold">
-                                <i class="bi bi-stopwatch text-warning me-1"></i>Descanso (segundos)
+                                <i class="bi bi-stopwatch text-warning me-1"></i>Descanso (seg)
                             </label>
                             <input type="number" name="tiempodescanso" id="tiempodescanso" class="form-control" min="0" step="5" value="<?= esc(old('tiempodescanso', $plan['tiempodescanso'] ?? 60)) ?>">
                         </div>
-                        <div class="col-md-4 mb-3">
+                        <div class="col-md-3 mb-3">
                             <label for="peso" class="form-label fw-semibold">
                                 <i class="bi bi-speedometer2 text-danger me-1"></i>Peso (kg)
                             </label>
                             <input type="number" name="peso" id="peso" class="form-control" min="0" step="0.25" value="<?= esc(old('peso', $plan['peso'] ?? 0.00)) ?>">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <?php
+                                $velOpciones = $velocidadesConteo ?? ['1.0', '1.5', '2.0', '2.5', '3.0', '3.5', '4.0'];
+                                $velSel = old('velocidadconteo', $plan['velocidadconteo'] ?? '1.0');
+                                $velEnOpciones = false;
+                                foreach ($velOpciones as $vOpt) {
+                                    if ($velSel !== '' && $velSel !== null && (float)$velSel === (float)$vOpt) {
+                                        $velEnOpciones = true;
+                                        break;
+                                    }
+                                }
+                            ?>
+                            <label for="velocidadconteo" class="form-label fw-semibold">
+                                <i class="bi bi-speedometer text-info me-1"></i>Velocidad Conteo
+                            </label>
+                            <select name="velocidadconteo" id="velocidadconteo" class="form-select" aria-describedby="velocidadconteo-help">
+                                <option value="">-- Sin especificar --</option>
+                                <?php foreach ($velOpciones as $vel): ?>
+                                    <option value="<?= esc($vel) ?>" <?= ($velSel !== '' && $velSel !== null && (float)$velSel === (float)$vel) ? 'selected' : '' ?>>
+                                        <?= esc($vel) ?> seg
+                                    </option>
+                                <?php endforeach; ?>
+                                <?php if ($velSel !== '' && $velSel !== null && !$velEnOpciones): ?>
+                                    <option value="<?= esc(number_format((float)$velSel, 2, '.', '')) ?>" selected>
+                                        <?= esc(rtrim(rtrim(number_format((float)$velSel, 2, '.', ''), '0'), '.')) ?> seg
+                                    </option>
+                                <?php endif; ?>
+                            </select>
+                            <div id="velocidadconteo-help" class="form-text">Segundos por conteo.</div>
                         </div>
                     </div>
 

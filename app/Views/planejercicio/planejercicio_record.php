@@ -146,7 +146,7 @@
                         <div class="mt-4 pt-3 border-top">
                             <h6 class="fw-bold text-dark mb-3"><i class="bi bi-youtube text-danger me-2"></i>Video Demostrativo del Ejercicio</h6>
                             <div class="ratio ratio-16x9 shadow-sm rounded overflow-hidden" style="max-height: 380px;">
-                                <iframe src="https://www.youtube.com/embed/<?= esc($youtubeId) ?>" title="YouTube video" allowfullscreen></iframe>
+                                <iframe src="https://www.youtube.com/embed/<?= esc($youtubeId) ?>" title="YouTube video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                             </div>
                         </div>
                     <?php endif; ?>

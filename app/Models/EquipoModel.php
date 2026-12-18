@@ -79,6 +79,7 @@ class EquipoModel extends Model
             6 => 'Bowflex',
             7 => 'Cybex',
             8 => 'Generica / Otra',
+            9 => 'Active Life',
         ];
     }
 

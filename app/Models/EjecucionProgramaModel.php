@@ -22,6 +22,7 @@ class EjecucionProgramaModel extends Model
         'repeticiones',
         'tiempodescanso',
         'peso',
+        'velocidadconteo',
     ];
 
     protected $validationRules = [
@@ -34,6 +35,7 @@ class EjecucionProgramaModel extends Model
         'repeticiones'      => 'permit_empty|is_natural',
         'tiempodescanso'    => 'permit_empty|is_natural',
         'peso'              => 'permit_empty|numeric',
+        'velocidadconteo'   => 'permit_empty|numeric|greater_than_equal_to[0.5]|less_than_equal_to[10]',
     ];
 
     protected $validationMessages = [
@@ -63,6 +65,11 @@ class EjecucionProgramaModel extends Model
         ],
         'peso' => [
             'numeric' => 'El peso debe ser un valor numérico válido.',
+        ],
+        'velocidadconteo' => [
+            'numeric'               => 'La velocidad de conteo debe ser un valor numérico decimal.',
+            'greater_than_equal_to' => 'La velocidad de conteo debe ser mayor o igual a 0.5 segundos.',
+            'less_than_equal_to'    => 'La velocidad de conteo debe ser menor o igual a 10 segundos.',
         ],
     ];
 
@@ -166,7 +173,7 @@ class EjecucionProgramaModel extends Model
         // 1. Buscar en programa personalizado si aplica
         if (!empty($progCliente['idprogramapersonalizado'])) {
             $planPers = $db->table('rutinaplanpersonalizado rplp')
-                           ->select('pep.series, pep.repeticiones, pep.tiempodescanso, pep.peso')
+                           ->select('pep.series, pep.repeticiones, pep.tiempodescanso, pep.peso, pep.velocidadconteo')
                            ->join('rutinapersonalizada rp', 'rp.idrutinapersonalizada = rplp.idrutinapersonalizada', 'inner')
                            ->join('rutinaprogramapersonalizado rpp', 'rpp.idrutinapersonalizada = rp.idrutinapersonalizada', 'inner')
                            ->join('planejerciciopersonalizado pep', 'pep.idplanpersonalizado = rplp.idplanpersonalizado', 'inner')

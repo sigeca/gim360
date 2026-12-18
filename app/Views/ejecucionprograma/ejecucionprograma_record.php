@@ -159,6 +159,19 @@
                                             </td>
                                         </tr>
                                         <tr>
+                                            <th class="table-light text-muted">Velocidad de Conteo</th>
+                                            <td>
+                                                <?php if (isset($ejecucion['velocidadconteo']) && $ejecucion['velocidadconteo'] !== null && $ejecucion['velocidadconteo'] !== ''): ?>
+                                                    <?php $velFmt = (fmod((float)$ejecucion['velocidadconteo'] * 10, 1) == 0.0) ? number_format((float)$ejecucion['velocidadconteo'], 1) : number_format((float)$ejecucion['velocidadconteo'], 2); ?>
+                                                    <span class="badge bg-info-subtle text-info-emphasis border border-info fs-6 px-3 py-1 fw-bold">
+                                                        <i class="bi bi-speedometer me-1"></i><?= $velFmt ?> segundos
+                                                    </span>
+                                                <?php else: ?>
+                                                    <span class="text-muted">-</span>
+                                                <?php endif; ?>
+                                            </td>
+                                        </tr>
+                                        <tr>
                                             <th class="table-light text-muted">Fecha</th>
                                             <td class="fs-6 fw-semibold text-dark">
                                                 <i class="bi bi-calendar3 text-primary me-2"></i><?= date('d/m/Y', strtotime($ejecucion['fecha'])) ?>
